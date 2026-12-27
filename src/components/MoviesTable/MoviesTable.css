@@ -1,0 +1,23 @@
+
+.movie-chevron {
+    display: inline-block;
+    margin-right: 10px;
+    transition: transform 0.2s ease;
+}
+
+.movie-chevron.rotated {
+    transform: rotate(180deg);
+}
+
+.movie-cover {
+    width: 140px;
+    height: 200px;
+    object-fit: cover;
+}
+
+@media (max-width: 480px) {
+    .movie-cover {
+        width: 90px;
+        height: 130px;
+    }
+}
