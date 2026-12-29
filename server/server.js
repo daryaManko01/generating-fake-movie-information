@@ -51,6 +51,16 @@ function mediaParams(query) {
     };
 }
 
+// Запускаем генерацию по одному файлу, чтобы ffmpeg не перегружал память
+let renderQueue = Promise.resolve();
+
+function queueRender(task) {
+    const result = renderQueue.then(task, task);
+    renderQueue = result.catch(() => {});
+
+    return result;
+}
+
 // Рендерим файл во временную папку и удаляем её после отправки
 async function sendMedia(res, params, render, fileName, errorMessage) {
     // Создаём временную папку для файла
@@ -61,7 +71,7 @@ async function sendMedia(res, params, render, fileName, errorMessage) {
 
     try {
         // Рендерим постер или трейлер
-        await render(params, filePath);
+        await queueRender(() => render(params, filePath));
 
         // Отправляем файл и удаляем папку после отправки
         res.sendFile(filePath, () => {
