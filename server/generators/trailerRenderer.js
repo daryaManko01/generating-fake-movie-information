@@ -202,7 +202,9 @@ function buildVideoFilter(plan, subtitleFile) {
                 `${plan.visual.filter},` +
                 'tpad=stop_mode=clone:stop_duration=3,' +
                 `trim=duration=${CLIP_DURATION},` +
-                'setpts=PTS-STARTPTS' +
+                'setpts=PTS-STARTPTS,' +
+                // Возвращаем частоту кадров после trim и setpts для xfade
+                'fps=30' +
                 `[v${index}]`
         );
     });
