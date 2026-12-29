@@ -1,7 +1,7 @@
 .trailer-player {
     position: relative;
     width: 100%;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: 8px 8px 0 0;
     background: #101418;

@@ -104,19 +104,19 @@ function writeSubtitles(plan, outputFile, forPoster = false) {
     const layers = forPoster
         ? [
               {
-                  y: 0.115,
-                  fontSize: 21,
+                  y: 0.1,
+                  fontSize: 16,
                   color: '#f8f5ef',
                   text: genre,
               },
               {
-                  y: 0.44,
+                  y: 0.42,
                   fontSize: typography.titleFontSize,
                   color: typography.titleColor,
                   text: title,
               },
               {
-                  y: 0.8,
+                  y: 0.82,
                   fontSize: typography.taglineFontSize,
                   color: typography.taglineColor,
                   text: tagline,
@@ -124,7 +124,7 @@ function writeSubtitles(plan, outputFile, forPoster = false) {
           ]
         : [
               {
-                  y: 0.34,
+                  y: 0.3,
                   fontSize: typography.titleFontSize,
                   color: typography.titleColor,
                   start: schedule.titleStart,
@@ -135,7 +135,7 @@ function writeSubtitles(plan, outputFile, forPoster = false) {
                   text: title,
               },
               {
-                  y: 0.5,
+                  y: 0.53,
                   fontSize: typography.castFontSize,
                   color: '#ffffff',
                   start: schedule.castStart,
@@ -146,7 +146,7 @@ function writeSubtitles(plan, outputFile, forPoster = false) {
                   text: cast,
               },
               {
-                  y: 0.8,
+                  y: 0.82,
                   fontSize: typography.taglineFontSize,
                   color: typography.taglineColor,
                   start: schedule.taglineStart,

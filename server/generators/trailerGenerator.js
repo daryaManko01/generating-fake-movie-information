@@ -11,8 +11,8 @@ const parsedFonts = new Map();
 
 export const CLIP_DURATION = 3.2;
 export const TRANSITION_DURATION = 0.6;
-export const WIDTH = 240;
-export const HEIGHT = 426;
+export const WIDTH = 480;
+export const HEIGHT = 270;
 export const FPS = 15;
 const PREVIEW_FRAME_COUNT = 6;
 
@@ -101,13 +101,13 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
 
     // Переносим название и слоган средствами библиотеки word-wrap
     const titleLines = wordWrap(core.title.toUpperCase(), {
-        width: 16,
+        width: 24,
         indent: '',
         trim: true,
     }).split('\n');
     const taglineLines = wordWrap(
         faker.helpers.arrayElement(core.locale.trailer.taglines),
-        {width: 22, indent: '', trim: true}
+        {width: 32, indent: '', trim: true}
     ).split('\n');
 
     const font = faker.helpers.arrayElement(Object.keys(FONTS));
@@ -132,16 +132,16 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         castAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         taglineAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         titleFontSize: Math.max(
-            13,
-            Math.min(29, Math.floor(207 / titleWidth))
+            16,
+            Math.min(34, Math.floor(420 / titleWidth))
         ),
         taglineFontSize: Math.max(
-            8,
-            Math.min(16, Math.floor(187 / taglineWidth))
+            11,
+            Math.min(22, Math.floor(400 / taglineWidth))
         ),
         castFontSize: Math.max(
-            9,
-            Math.min(15, Math.floor(180 / castWidth))
+            12,
+            Math.min(22, Math.floor(360 / castWidth))
         ),
     };
 
