@@ -48,7 +48,7 @@ After the build, Express serves both the interface and the API at `http://localh
 
 Returns `movies`, `page`, `pageSize`, `seed`, and `language`.
 Each record contains `id`, `sequenceIndex`, `title`, `actors`, `year`,
-`genre`, `likes`, `reviews`, `posterUrl`, and `trailerUrl`.
+`genre`, `likes`, `reviews`, `frameUrl`, `posterUrl`, and `trailerUrl`.
 
 Trailers and poster frames are generated only when `trailerUrl` or `posterUrl`
 is requested. Temporary files are deleted after sending. Caption fonts are

@@ -11,9 +11,9 @@ const parsedFonts = new Map();
 
 export const CLIP_DURATION = 3.2;
 export const TRANSITION_DURATION = 0.6;
-export const WIDTH = 360;
-export const HEIGHT = 640;
-export const FPS = 20;
+export const WIDTH = 240;
+export const HEIGHT = 426;
+export const FPS = 15;
 
 export const FONTS = {
     anton: {file: 'Anton-Regular.ttf', family: 'Anton'},
@@ -53,6 +53,30 @@ function loadFont(name) {
     return parsedFonts.get(name);
 }
 
+// Выбираем два случайных клипа и время старта внутри каждого
+function pickClips(faker) {
+    return faker.helpers.arrayElements(clipLibrary, 2).map((clip) => ({
+        src: clip.src,
+        startTime: faker.number.float({
+            min: 0,
+            max: Math.max(0, clip.duration - 4),
+            fractionDigits: 2,
+        }),
+    }));
+}
+
+// Ссылка на заранее подготовленный кадр для галереи
+export function previewFrameUrl({seed, recordIndex, language}) {
+    const core = generateMovieCore({seed, recordIndex, language});
+    const faker = createFaker(
+        core.locale.fakerLocale,
+        createStreamSeed(`${core.recordKey}:trailer-plan`)
+    );
+    const clip = pickClips(faker)[0];
+
+    return `/frames/${clip.src.replace(/\.mp4$/, '.jpg')}`;
+}
+
 // Параметры трейлера зависят только от сида, номера записи и языка
 export function generateTrailerPlan({seed, recordIndex, language}) {
     const core = generateMovieCore({seed, recordIndex, language});
@@ -61,17 +85,7 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         createStreamSeed(`${core.recordKey}:trailer-plan`)
     );
 
-    // Берём два случайных клипа и выбираем точку старта внутри каждого
-    const clips = faker.helpers
-        .arrayElements(clipLibrary, 2)
-        .map((clip) => ({
-            src: clip.src,
-            startTime: faker.number.float({
-                min: 0,
-                max: Math.max(0, clip.duration - 4),
-                fractionDigits: 2,
-            }),
-        }));
+    const clips = pickClips(faker);
 
     // Выбираем цветокоррекцию и переход
     const visual = {
@@ -115,16 +129,16 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         castAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         taglineAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         titleFontSize: Math.max(
-            19,
-            Math.min(43, Math.floor(310 / titleWidth))
+            13,
+            Math.min(29, Math.floor(207 / titleWidth))
         ),
         taglineFontSize: Math.max(
-            12,
-            Math.min(24, Math.floor(280 / taglineWidth))
+            8,
+            Math.min(16, Math.floor(187 / taglineWidth))
         ),
         castFontSize: Math.max(
-            13,
-            Math.min(23, Math.floor(270 / castWidth))
+            9,
+            Math.min(15, Math.floor(180 / castWidth))
         ),
     };
 

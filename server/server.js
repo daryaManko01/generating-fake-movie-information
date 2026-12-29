@@ -5,6 +5,7 @@ import path from "node:path";
 
 import localeData from "../locales.json" with { type: "json" };
 import { generateMoviesPage } from "./generators/movieGenerator.js";
+import { previewFrameUrl } from "./generators/trailerGenerator.js";
 import {
     renderPoster,
     renderTrailer,
@@ -90,9 +91,19 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get("/api/movies", (req, res) => {
-    const movies = generateMoviesPage(movieParams(req.query));
+    const params = movieParams(req.query);
+    const page = generateMoviesPage(params);
 
-    res.json(movies);
+    page.movies = page.movies.map((movie) => ({
+        ...movie,
+        frameUrl: previewFrameUrl({
+            seed: params.seed,
+            recordIndex: movie.sequenceIndex - 1,
+            language: params.language,
+        }),
+    }));
+
+    res.json(page);
 });
 
 // Трейлер генерируется по клику пользователя
