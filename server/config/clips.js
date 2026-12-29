@@ -1,0 +1,23 @@
+// Видео для трейлеров: путь от server/videos и длительность в секундах
+export const clipLibrary = [
+    { src: 'action/action-1.mp4', duration: 6.85 },
+    { src: 'action/action-2.mp4', duration: 48.6 },
+    { src: 'atmosphere/atmosphere-1.mp4', duration: 4.36 },
+    { src: 'atmosphere/atmosphere-2.mp4', duration: 8.7 },
+    { src: 'characters/characters-1.mp4', duration: 16.64 },
+    { src: 'characters/characters-2.mp4', duration: 11.01 },
+    { src: 'city/city-1.mp4', duration: 45.37 },
+    { src: 'city/city-2.mp4', duration: 15.44 },
+    { src: 'motion/motion-1.mp4', duration: 26.75 },
+    { src: 'motion/motion-2.mp4', duration: 12.01 },
+    { src: 'mystery/mystery-1.mp4', duration: 15.93 },
+    { src: 'mystery/mystery-2.mp4', duration: 13.85 },
+    { src: 'nature/nature-1.mp4', duration: 20 },
+    { src: 'nature/nature-2.mp4', duration: 10.43 },
+    { src: 'nature/nature-3.mp4', duration: 15.6 },
+    { src: 'romance/romance-1.mp4', duration: 14.88 },
+    { src: 'romance/romance-2.mp4', duration: 29.68 },
+    { src: 'space/space-1.mp4', duration: 10 },
+    { src: 'space/space-2.mp4', duration: 8.33 },
+    { src: 'space/space-3.mp4', duration: 10 },
+];

@@ -1,68 +1,118 @@
+import { useState } from 'react';
+import Button from 'react-bootstrap/Button';
+import Card from 'react-bootstrap/Card';
+import Col from 'react-bootstrap/Col';
+import Row from 'react-bootstrap/Row';
+import Spinner from 'react-bootstrap/Spinner';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-import Card from 'react-bootstrap/Card';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Badge from 'react-bootstrap/Badge';
+import LoadError from '../LoadError/LoadError';
+import MovieReviews from '../MovieReviews/MovieReviews';
+import MovieTrailer from '../MovieTrailer/MovieTrailer';
 
-function MoviesGallery({ movies, onLoadMore, hasMore }) {
+function GalleryCard({ movie, ui }) {
+    const [detailsOpen, setDetailsOpen] = useState(false);
+
     return (
-        <InfiniteScroll
-            dataLength={movies.length}
-            next={onLoadMore}
-            hasMore={hasMore}
-            loader={<p className="text-center my-4">Loading...</p>}
-            endMessage={
-                <p className="text-center text-muted my-4">
-                    No more movies
+        <Card className="movie-card h-100 shadow-sm">
+            <MovieTrailer
+                title={movie.title}
+                posterUrl={movie.posterUrl}
+                trailerUrl={movie.trailerUrl}
+                ui={ui}
+            />
+
+            <Card.Body className="d-flex flex-column">
+                <div className="d-flex justify-content-between align-items-center gap-2 mb-2 small text-muted">
+                    <span>#{movie.sequenceIndex}</span>
+                    <span>{movie.genre}</span>
+                </div>
+
+                <Card.Title>{movie.title}</Card.Title>
+                <Card.Subtitle className="mb-2 text-muted">
+                    {movie.year}
+                </Card.Subtitle>
+                <p className="small mb-3">
+                    <strong>{ui.actors}:</strong> {movie.actors.join(', ')}
                 </p>
-            }
-        >
-            <Row xs={1} sm={2} md={3} lg={4} className="g-4 p-4">
-                {movies.map((movie) => (
-                    <Col key={movie.id}>
-                        <Card className="h-100 shadow-sm">
-                            <Card.Img
-                                variant="top"
-                                src={movie.cover}
-                                alt={movie.title}
-                                onError={(e) => {
-                                    e.currentTarget.src =
-                                        'https://placehold.co/400x600?text=No+Image';
-                                }}
-                                style={{
-                                    height: '280px',
-                                    objectFit: 'cover',
-                                }}
-                            />
 
-                            <Card.Body className="d-flex flex-column">
-                                <Card.Title>{movie.title}</Card.Title>
+                {/* Лайки и ревью показываем только после раскрытия карточки */}
+                <div className="mt-auto">
+                    <Button
+                        variant="outline-secondary"
+                        size="sm"
+                        aria-expanded={detailsOpen}
+                        onClick={() => setDetailsOpen((open) => !open)}
+                    >
+                        <i
+                            className={`bi bi-chevron-down me-1 ${
+                                detailsOpen ? 'rotated-inline' : ''
+                            }`}
+                        />
+                        {detailsOpen ? ui.hideDetails : ui.showDetails}
+                    </Button>
 
-                                <Card.Subtitle className="mb-3 text-muted">
-                                    {movie.year} · {movie.genre}
-                                </Card.Subtitle>
+                    {detailsOpen && (
+                        <div className="movie-card-details mt-3">
+                            <MovieReviews movie={movie} ui={ui} compact />
+                        </div>
+                    )}
+                </div>
+            </Card.Body>
+        </Card>
+    );
+}
 
-                                <Card.Text className="small">
-                                    {movie.description}
-                                </Card.Text>
+function MoviesGallery({
+    movies,
+    loading,
+    error,
+    hasMore,
+    onLoadMore,
+    onRetry,
+    locale,
+}) {
+    const { ui } = locale;
 
-                                <div className="small text-muted mb-3">
-                                    <strong>Cast:</strong> {movie.cast}
-                                </div>
+    if (movies.length === 0) {
+        if (error) {
+            return <LoadError ui={ui} onRetry={onRetry} />;
+        }
 
-                                <div className="mt-auto">
-                                    <Badge bg="success">
-                                        <i className="bi bi-hand-thumbs-up-fill me-1" />
-                                        {movie.likes ?? 0} likes
-                                    </Badge>
-                                </div>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                ))}
-            </Row>
-        </InfiniteScroll>
+        if (loading) {
+            return (
+                <div className="loading-block">
+                    <Spinner animation="border" size="sm" /> {ui.loading}
+                </div>
+            );
+        }
+
+        return null;
+    }
+
+    return (
+        <>
+            <InfiniteScroll
+                dataLength={movies.length}
+                next={onLoadMore}
+                hasMore={hasMore}
+                loader={
+                    <div className="loading-block">
+                        <Spinner animation="border" size="sm" /> {ui.loadingMore}
+                    </div>
+                }
+            >
+                <Row xs={1} sm={2} lg={3} xl={4} className="g-4 p-4">
+                    {movies.map((movie) => (
+                        <Col key={movie.id}>
+                            <GalleryCard movie={movie} ui={ui} />
+                        </Col>
+                    ))}
+                </Row>
+            </InfiniteScroll>
+
+            {error && <LoadError ui={ui} onRetry={onRetry} />}
+        </>
     );
 }
 

@@ -1,107 +1,122 @@
-import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 
-const LANGUAGES = [
-    { code: 'en-US', label: 'English (US)' },
-    { code: 'ru-RU', label: 'Русский' },
-    { code: 'de-DE', label: 'Deutsch' },
-];
+// Формируем случайный 48-битный сид
+function randomSeed() {
+    const bytes = new Uint8Array(6);
+    window.crypto.getRandomValues(bytes);
 
-function ToolBar({ onFiltersChange, viewMode, onViewModeChange }) {
-    const [filters, setFilters] = useState({
-        language: 'en-US',
-        seed: '58933423',
-        likes: 5,
-        review: 1,
-    });
+    return [...bytes]
+        .reduce((value, byte) => value * 256 + byte, 0)
+        .toString();
+}
 
-    const updateFilter = (name, value) => {
-        const updatedFilters = { ...filters, [name]: value };
+// Один и тот же слайдер для лайков и ревью
+function MovieSlider({ label, value, onChange }) {
+    return (
+        <Form.Group className="toolbar-slider">
+            <Form.Label className="d-flex justify-content-between">
+                <span>{label}</span>
+                <strong>{Number(value).toFixed(1)}</strong>
+            </Form.Label>
+            <Form.Range
+                min={0}
+                max={10}
+                step={0.1}
+                value={value}
+                aria-label={label}
+                onChange={(event) => onChange(Number(event.target.value))}
+            />
+        </Form.Group>
+    );
+}
 
-        setFilters(updatedFilters);
-        onFiltersChange(updatedFilters);
-    };
-
-    const generateRandomSeed = () => {
-        const seed = String(Math.floor(10000000 + Math.random() * 90000000));
-        updateFilter('seed', seed);
-    };
+function ToolBar({
+                     filters,
+                     locales,
+                     locale,
+                     onChange,
+                     viewMode,
+                     onViewModeChange,
+                 }) {
+    const {ui} = locale;
+    // Меняем только выбранный параметр, остальные значения сохраняем
+    const update = (field, value) =>
+        onChange({...filters, [field]: value});
 
     return (
-        <div className="d-flex flex-wrap align-items-end gap-3 w-100 p-3 border-bottom bg-light">
-            <Form.Group className="flex-grow-1">
-                <Form.Label>Language</Form.Label>
+        <div className="movie-toolbar p-3 border-bottom bg-light">
+            <Form.Group className="toolbar-language">
+                <Form.Label>{ui.language}</Form.Label>
                 <Form.Select
                     value={filters.language}
-                    onChange={(e) => updateFilter('language', e.target.value)}
+                    onChange={(event) =>
+                        update('language', event.target.value)
+                    }
                 >
-                    {LANGUAGES.map((lang) => (
-                        <option key={lang.code} value={lang.code}>
-                            {lang.label}
+                    {locales.map((item) => (
+                        <option key={item.code} value={item.code}>
+                            {item.label}
                         </option>
                     ))}
                 </Form.Select>
             </Form.Group>
 
-            <Form.Group className="flex-grow-1">
-                <Form.Label>Seed</Form.Label>
+            <Form.Group className="toolbar-seed">
+                <Form.Label>
+                    {ui.seed}
+                    <span className="text-muted small ms-2">
+                        {ui.seedHint}
+                    </span>
+                </Form.Label>
                 <div className="input-group">
                     <Form.Control
                         value={filters.seed}
-                        onChange={(e) => updateFilter('seed', e.target.value)}
+                        aria-label={ui.seed}
+                        onChange={(event) =>
+                            update('seed', event.target.value)
+                        }
                     />
-                    <Button variant="outline-secondary" onClick={generateRandomSeed}>
-                        <i className="bi bi-shuffle" />
+                    <Button
+                        variant="outline-secondary"
+                        onClick={() => update('seed', randomSeed())}
+                        aria-label={ui.randomSeed}
+                        title={ui.randomSeed}
+                    >
+                        <i className="bi bi-shuffle"/>
                     </Button>
                 </div>
             </Form.Group>
 
-            <Form.Group className="flex-grow-1">
-                <Form.Label className="d-flex justify-content-between">
-                    Likes
-                    <span>{filters.likes}</span>
-                </Form.Label>
-                <Form.Range
-                    min={0}
-                    max={10}
-                    step={0.1}
-                    value={filters.likes}
-                    onChange={(e) => updateFilter('likes', Number(e.target.value))}
-                />
-            </Form.Group>
+            <MovieSlider
+                label={ui.likes}
+                value={filters.likes}
+                onChange={(value) => update('likes', value)}
+            />
+            <MovieSlider
+                label={ui.reviews}
+                value={filters.reviews}
+                onChange={(value) => update('reviews', value)}
+            />
 
-            <Form.Group className="flex-grow-1">
-                <div className="d-flex justify-content-between">
-                    <Form.Label>Review</Form.Label>
-                    <span>{filters.review.toFixed(1)}</span>
-                </div>
-                <Form.Range
-                    min={0}
-                    max={5}
-                    step={0.1}
-                    value={filters.review}
-                    onChange={(e) => updateFilter('review', Number(e.target.value))}
-                />
-            </Form.Group>
-
-            <div className="btn-group">
+            <div className="btn-group toolbar-views">
                 <Button
                     variant={viewMode === 'table' ? 'primary' : 'outline-primary'}
                     onClick={() => onViewModeChange('table')}
-                    aria-label="Table view"
-                    title="Table view"
+                    aria-label={ui.tableView}
+                    title={ui.tableView}
                 >
-                    <i className="bi bi-table" />
+                    <i className="bi bi-table"/>
                 </Button>
-
                 <Button
-                    variant={viewMode === 'gallery' ? 'primary' : 'outline-primary'}
+                    variant={
+                        viewMode === 'gallery' ? 'primary' : 'outline-primary'
+                    }
                     onClick={() => onViewModeChange('gallery')}
-                    aria-label="Gallery view"
-                    title="Gallery view"
+                    aria-label={ui.galleryView}
+                    title={ui.galleryView}
                 >
-                    <i className="bi bi-images" />
+                    <i className="bi bi-images"/>
                 </Button>
             </div>
         </div>

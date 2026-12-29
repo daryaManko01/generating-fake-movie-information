@@ -1,76 +1,144 @@
-// Временные данные, пока не подключён бэкенд
-const MOCK_MOVIES = [
-    {
-        id: 45,
-        genre: 'Comedy',
-        title: 'More Girls, Please',
-        cast: 'John Smith, Lee K. Clare, DJ Queue',
-        year: 2023,
-        likes: 7,
-        cover: 'https://placehold.co',
-        description: 'A witty ensemble comedy following three roommates navigating unexpected career turns and chaotic relationships in the city.',
-        reviews: [
-            { author: 'Sarah M.', text: 'Sharp dialogue and great chemistry between the cast.' },
-            { author: 'David K.', text: 'Lighthearted, funny, and easy to watch.' },
-        ],
-    },
-    {
-        id: 46,
-        genre: 'Action',
-        title: 'In Rainbows',
-        cast: 'Alex Simone, Lee K. Clare, Dr. Boom, Monique Sizee',
-        year: 2023,
-        likes: 9,
-        cover: 'https://placehold.co',
-        description: 'An undercover courier races against time across neon-lit districts to recover a stolen encryption key before midnight.',
-        reviews: [
-            { author: 'Elena R.', text: 'Non-stop pacing with impressive stunt choreography.' },
-        ],
-    },
-    {
-        id: 47,
-        genre: 'Comedy',
-        title: 'Feel Something',
-        cast: 'Lola Son, Jim Manzarek, Ray Morrison, Kay Low',
-        year: 2008,
-        likes: 4,
-        cover: 'https://placehold.co',
-        description: 'An indie road-trip comedy about a struggling musician and his overly optimistic manager heading to a festival.',
-        reviews: [],
-    },
-    {
-        id: 48,
-        genre: 'Drama',
-        title: 'Graduation',
-        cast: 'Nina Simone',
-        year: 2019,
-        likes: 8,
-        cover: 'https://placehold.co',
-        description: 'An intimate character study capturing the final week before graduation and the quiet decisions that shape adulthood.',
-        reviews: [
-            { author: 'Mark T.', text: 'A moving solo performance that stays with you.' },
-        ],
-    },
-    {
-        id: 49,
-        genre: 'Drama',
-        title: 'Code, Inc.',
-        cast: 'John Smith, Nina Jones-Ackels',
-        year: 2025,
-        likes: 6,
-        cover: 'https://placehold.co',
-        description: 'Inside a fast-growing tech startup, two co-founders clash over ethics when their flagship algorithm begins making autonomous decisions.',
-        reviews: [
-            { author: 'Alex P.', text: 'Tense, grounded, and very timely.' },
-        ],
-    },
-];
+import {useEffect, useState} from 'react';
+import {fetchMovies} from '../api/movies.js';
 
-function useMovies({ page }) {
+export function filterKey(filters) {
+    return [
+        filters.language,
+        filters.seed,
+        filters.likes,
+        filters.reviews,
+    ].join('|');
+}
+
+export function useMoviePage(filters, page, enabled) {
+    const [result, setResult] = useState({key: null, movies: [], error: null});
+    const [retryToken, setRetryToken] = useState(0);
+    const requestKey = `${filterKey(filters)}|${page}|${retryToken}`;
+    const isCurrent = result.key === requestKey;
+    const loading = enabled && !isCurrent;
+
+    // Загружаем фильмы при изменении параметров или страницы
+    useEffect(() => {
+        if (!enabled) {
+            return undefined;
+        }
+
+        const controller = new AbortController();
+
+        fetchMovies(filters, page, controller.signal)
+            .then((data) => {
+                setResult({
+                    key: requestKey,
+                    movies: data.movies,
+                    error: null,
+                });
+            })
+            .catch((requestError) => {
+                if (requestError.name === 'AbortError') {
+                    return;
+                }
+
+                setResult({
+                    key: requestKey,
+                    movies: [],
+                    error: requestError,
+                });
+            });
+
+        return () => controller.abort();
+    }, [filters, page, enabled, requestKey]);
+
     return {
-        movies: page === 1 ? MOCK_MOVIES : [],
-        totalPages: 1,
+        movies: isCurrent ? result.movies : [],
+        loading,
+        error: isCurrent ? result.error : null,
+        retry: () => setRetryToken((value) => value + 1),
     };
 }
 
-export default useMovies;
+export function useGalleryMovies(filters, enabled) {
+    const [result, setResult] = useState({
+        key: null,
+        movies: [],
+        nextPage: 1,
+        error: null,
+    });
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [retryToken, setRetryToken] = useState(0);
+    const requestKey = `${filterKey(filters)}|${retryToken}`;
+    const isCurrent = result.key === requestKey;
+    const loading = enabled && (!isCurrent || loadingMore);
+    const error = isCurrent ? result.error : null;
+
+    // При смене параметров загружаем первый батч
+    useEffect(() => {
+        if (!enabled) {
+            return undefined;
+        }
+
+        const controller = new AbortController();
+
+        fetchMovies(filters, 1, controller.signal)
+            .then((data) => {
+                setResult({
+                    key: requestKey,
+                    movies: data.movies,
+                    nextPage: 2,
+                    error: null,
+                });
+            })
+            .catch((requestError) => {
+                if (requestError.name === 'AbortError') {
+                    return;
+                }
+
+                setResult({
+                    key: requestKey,
+                    movies: [],
+                    nextPage: 1,
+                    error: requestError,
+                });
+            });
+
+        return () => controller.abort();
+    }, [filters, enabled, requestKey]);
+
+    // Подгружаем следующий батч при прокрутке
+    const loadMore = () => {
+        if (loading || error || !isCurrent) {
+            return;
+        }
+
+        setLoadingMore(true);
+
+        fetchMovies(filters, result.nextPage)
+            .then((data) => {
+                setResult((current) =>
+                    current.key === requestKey
+                        ? {
+                              ...current,
+                              movies: [...current.movies, ...data.movies],
+                              nextPage: current.nextPage + 1,
+                          }
+                        : current
+                );
+            })
+            .catch((requestError) => {
+                setResult((current) =>
+                    current.key === requestKey
+                        ? {...current, error: requestError}
+                        : current
+                );
+            })
+            .finally(() => setLoadingMore(false));
+    };
+
+    return {
+        movies: isCurrent ? result.movies : [],
+        loading,
+        error,
+        loadMore,
+        hasMore: !error,
+        retry: () => setRetryToken((value) => value + 1),
+    };
+}

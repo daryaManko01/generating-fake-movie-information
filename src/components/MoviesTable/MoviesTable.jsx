@@ -1,98 +1,107 @@
 import { Fragment, useState } from 'react';
 import Table from 'react-bootstrap/Table';
 
+import MovieReviews from '../MovieReviews/MovieReviews';
+import MovieTrailer from '../MovieTrailer/MovieTrailer';
 import './MoviesTable.css';
 
-function MoviesTable({ movies }) {
+function MoviesTable({ movies, locale }) {
+    const { ui } = locale;
     const [expandedIds, setExpandedIds] = useState([]);
 
+    // Раскрываем или сворачиваем строку таблицы
     const toggleRow = (id) => {
-        setExpandedIds((prev) =>
-            prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id]
+        setExpandedIds((current) =>
+            current.includes(id)
+                ? current.filter((item) => item !== id)
+                : [...current, id]
         );
     };
 
     return (
         <div className="table-responsive">
-            <Table hover className="align-middle mb-0">
+            <Table hover className="align-middle mb-0 movie-table">
                 <thead>
                     <tr>
-                        <th>#</th>
-                        <th>Genre</th>
-                        <th>Title</th>
-                        <th>Cast</th>
-                        <th>Year</th>
+                        <th>{ui.index}</th>
+                        <th>{ui.genre}</th>
+                        <th>{ui.title}</th>
+                        <th>{ui.actors}</th>
+                        <th>{ui.year}</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     {movies.map((movie) => {
                         const isOpen = expandedIds.includes(movie.id);
+                        const toggleLabel = (
+                            isOpen ? ui.collapseRow : ui.expandRow
+                        ).replace('{title}', movie.title);
 
                         return (
                             <Fragment key={movie.id}>
                                 <tr
                                     tabIndex={0}
                                     aria-expanded={isOpen}
+                                    aria-label={toggleLabel}
                                     onClick={() => toggleRow(movie.id)}
-                                    className={isOpen ? 'table-success' : ''}
-                                    style={{ cursor: 'pointer' }}
+                                    onKeyDown={(event) => {
+                                        if (
+                                            event.key === 'Enter' ||
+                                            event.key === ' '
+                                        ) {
+                                            event.preventDefault();
+                                            toggleRow(movie.id);
+                                        }
+                                    }}
+                                    className={
+                                        isOpen ? 'movie-row movie-row-open' : 'movie-row'
+                                    }
                                 >
-                                    <td>
-                                        <i className={`bi bi-chevron-down movie-chevron ${isOpen ? 'rotated' : ''}`} />
-                                        {movie.id}
+                                    <td className="text-nowrap">
+                                        <i
+                                            className={`bi bi-chevron-down movie-chevron ${
+                                                isOpen ? 'rotated' : ''
+                                            }`}
+                                        />
+                                        {movie.sequenceIndex}
                                     </td>
                                     <td>{movie.genre}</td>
                                     <td className="fw-semibold">{movie.title}</td>
-                                    <td>{movie.cast}</td>
+                                    <td>{movie.actors.join(', ')}</td>
                                     <td>{movie.year}</td>
                                 </tr>
 
                                 {isOpen && (
-                                    <tr>
+                                    <tr className="movie-detail-row">
                                         <td colSpan={5}>
-                                            <div className="d-flex gap-3 p-3 bg-white border rounded">
-                                                <div className="text-center flex-shrink-0">
-                                                    <img
-                                                        src={movie.cover}
-                                                        alt={movie.title}
-                                                        className="movie-cover rounded"
+                                            <div className="movie-details">
+                                                <div className="movie-details-trailer">
+                                                    <MovieTrailer
+                                                        title={movie.title}
+                                                        posterUrl={movie.posterUrl}
+                                                        trailerUrl={movie.trailerUrl}
+                                                        ui={ui}
                                                     />
-                                                    <div>
-                                                        <span className="badge bg-success mt-2">
-                                                            <i className="bi bi-hand-thumbs-up-fill me-1" />
-                                                            {movie.likes ?? 0}
-                                                        </span>
-                                                    </div>
                                                 </div>
 
-                                                <div className="flex-grow-1">
-                                                    <h5>
-                                                        {movie.title}{' '}
-                                                        <small className="text-muted">{movie.year}</small>
-                                                    </h5>
+                                                <div className="movie-details-copy">
+                                                    <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                                        <h5 className="mb-0">
+                                                            {movie.title}
+                                                        </h5>
+                                                        <span className="text-muted">
+                                                            {movie.genre} · {movie.year}
+                                                        </span>
+                                                    </div>
 
-                                                    <p className="text-muted small">
-                                                        {movie.genre} · {movie.cast}
+                                                    <p className="mb-3">
+                                                        <strong>{ui.actors}:</strong>{' '}
+                                                        {movie.actors.join(', ')}
                                                     </p>
-
-                                                    <p>{movie.description}</p>
-
-                                                    {movie.reviews?.length > 0 && (
-                                                        <>
-                                                            <h6>Reviews</h6>
-                                                            <ul className="mb-0">
-                                                                {movie.reviews.map((review, index) => (
-                                                                    <li key={`${review.author}-${index}`}>
-                                                                        <strong>{review.author}:</strong>{' '}
-                                                                        {review.text}
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </>
-                                                    )}
+                                                    <MovieReviews
+                                                        movie={movie}
+                                                        ui={ui}
+                                                    />
                                                 </div>
                                             </div>
                                         </td>

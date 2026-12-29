@@ -1,45 +1,56 @@
 import { Pagination } from 'react-bootstrap';
 
-function PaginationBar({ currentPage, totalPages, onPageChange }) {
+// Формируем список страниц с многоточием
+function pageItems(currentPage) {
+    const numbers = [...new Set([
+        1,
+        currentPage - 1,
+        currentPage,
+        currentPage + 1,
+        currentPage + 2,
+    ])]
+        .filter((page) => page >= 1)
+        .sort((first, second) => first - second);
+
+    return numbers.flatMap((page, index) =>
+        index > 0 && page - numbers[index - 1] > 1
+            ? ['ellipsis', page]
+            : [page]
+    );
+}
+
+function PaginationBar({ currentPage, onPageChange, ui }) {
     const changePage = (page) => {
-        if (page < 1 || page > totalPages || page === currentPage) return;
-
-        onPageChange(page);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    const getPages = () => {
-        const pages = [];
-
-        for (let i = 1; i <= totalPages; i++) {
-            if (
-                i === 1 ||
-                i === totalPages ||
-                Math.abs(i - currentPage) <= 1
-            ) {
-                pages.push(i);
-            } else if (pages[pages.length - 1] !== '...') {
-                pages.push('...');
-            }
+        if (page < 1 || page === currentPage) {
+            return;
         }
 
-        return pages;
+        onPageChange(page);
+        window.scrollTo(0, 0);
     };
 
     return (
-        <Pagination className="justify-content-center my-4 pagination-custom">
+        <Pagination
+            className="justify-content-center my-4 pagination-custom"
+            aria-label={ui.pagination}
+        >
             <Pagination.Prev
                 disabled={currentPage === 1}
+                aria-label={ui.previousPage}
                 onClick={() => changePage(currentPage - 1)}
             />
 
-            {getPages().map((page, index) =>
-                page === '...' ? (
-                    <Pagination.Ellipsis key={`ellipsis-${index}`} disabled />
+            {pageItems(currentPage).map((page) =>
+                page === 'ellipsis' ? (
+                    <Pagination.Ellipsis
+                        key={`ellipsis-${currentPage}`}
+                        disabled
+                    />
                 ) : (
                     <Pagination.Item
                         key={page}
                         active={page === currentPage}
+                        aria-label={ui.pageLabel.replace('{page}', page)}
                         onClick={() => changePage(page)}
                     >
                         {page}
@@ -48,7 +59,7 @@ function PaginationBar({ currentPage, totalPages, onPageChange }) {
             )}
 
             <Pagination.Next
-                disabled={currentPage === totalPages}
+                aria-label={ui.nextPage}
                 onClick={() => changePage(currentPage + 1)}
             />
         </Pagination>
