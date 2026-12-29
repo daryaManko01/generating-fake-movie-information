@@ -14,6 +14,7 @@ export const TRANSITION_DURATION = 0.6;
 export const WIDTH = 240;
 export const HEIGHT = 426;
 export const FPS = 15;
+const PREVIEW_FRAME_COUNT = 6;
 
 export const FONTS = {
     anton: {file: 'Anton-Regular.ttf', family: 'Anton'},
@@ -72,9 +73,11 @@ export function previewFrameUrl({seed, recordIndex, language}) {
         core.locale.fakerLocale,
         createStreamSeed(`${core.recordKey}:trailer-plan`)
     );
-    const clip = pickClips(faker)[0];
+    const clips = pickClips(faker);
+    const clip = clips[recordIndex % clips.length];
+    const frameIndex = recordIndex % PREVIEW_FRAME_COUNT;
 
-    return `/frames/${clip.src.replace(/\.mp4$/, '.jpg')}`;
+    return `/frames/${clip.src.replace(/\.mp4$/, `.${frameIndex}.jpg`)}`;
 }
 
 // Параметры трейлера зависят только от сида, номера записи и языка

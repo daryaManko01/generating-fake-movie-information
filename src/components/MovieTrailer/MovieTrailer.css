@@ -67,6 +67,23 @@
     pointer-events: none;
 }
 
+.trailer-meta {
+    position: absolute;
+    top: 9%;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    padding: 0 1rem;
+    color: #f8f5ef;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 2px #000;
+    pointer-events: none;
+}
+
 .trailer-preview:hover:not(:disabled) .trailer-poster {
     transform: scale(1.02);
 }

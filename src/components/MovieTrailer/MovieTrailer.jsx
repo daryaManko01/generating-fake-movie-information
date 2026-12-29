@@ -3,7 +3,7 @@ import Spinner from "react-bootstrap/Spinner";
 
 import "./MovieTrailer.css";
 
-function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
+function MovieTrailer({ title, genre, year, posterUrl, trailerUrl, ui }) {
     const [loading, setLoading] = useState(false);
     const [posterLoaded, setPosterLoaded] = useState(false);
     const [videoUrl, setVideoUrl] = useState("");
@@ -84,6 +84,10 @@ function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
 
                 <span className="trailer-title" aria-hidden="true">
                     {title}
+                </span>
+
+                <span className="trailer-meta" aria-hidden="true">
+                    {genre} · {year}
                 </span>
 
                 {loading && <Spinner animation="border" />}

@@ -78,6 +78,8 @@ function MoviesTable({ movies, locale }) {
                                                 <div className="movie-details-trailer">
                                                     <MovieTrailer
                                                         title={movie.title}
+                                                        genre={movie.genre}
+                                                        year={movie.year}
                                                         posterUrl={movie.frameUrl}
                                                         trailerUrl={movie.trailerUrl}
                                                         ui={ui}
