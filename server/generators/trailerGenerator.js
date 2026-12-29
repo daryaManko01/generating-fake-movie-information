@@ -11,6 +11,9 @@ const parsedFonts = new Map();
 
 export const CLIP_DURATION = 3.2;
 export const TRANSITION_DURATION = 0.6;
+export const WIDTH = 540;
+export const HEIGHT = 960;
+export const FPS = 24;
 
 export const FONTS = {
     anton: {file: 'Anton-Regular.ttf', family: 'Anton'},
@@ -58,9 +61,9 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         createStreamSeed(`${core.recordKey}:trailer-plan`)
     );
 
-    // Берём 2–3 случайных клипа и выбираем точку старта внутри каждого
+    // Берём два случайных клипа и выбираем точку старта внутри каждого
     const clips = faker.helpers
-        .arrayElements(clipLibrary, {min: 2, max: 3})
+        .arrayElements(clipLibrary, 2)
         .map((clip) => ({
             src: clip.src,
             startTime: faker.number.float({
@@ -112,16 +115,16 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         castAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         taglineAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         titleFontSize: Math.max(
-            38,
-            Math.min(86, Math.floor(620 / titleWidth))
+            29,
+            Math.min(64, Math.floor(465 / titleWidth))
         ),
         taglineFontSize: Math.max(
-            24,
-            Math.min(48, Math.floor(560 / taglineWidth))
+            18,
+            Math.min(36, Math.floor(420 / taglineWidth))
         ),
         castFontSize: Math.max(
-            26,
-            Math.min(46, Math.floor(540 / castWidth))
+            20,
+            Math.min(34, Math.floor(405 / castWidth))
         ),
     };
 

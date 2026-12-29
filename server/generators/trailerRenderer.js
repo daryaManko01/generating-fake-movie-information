@@ -6,14 +6,15 @@ import ffmpeg from 'ffmpeg-static';
 
 import {
     CLIP_DURATION,
+    FPS,
     FONTS,
+    HEIGHT,
     TRANSITION_DURATION,
+    WIDTH,
     generateTrailerPlan,
 } from './trailerGenerator.js';
 
 const execFileAsync = promisify(execFile);
-const WIDTH = 720;
-const HEIGHT = 1280;
 // Папка server: от неё ищем шрифты и видео
 const serverDirectory = path.resolve(import.meta.dirname, '..');
 const fontsDirectory = path.join(serverDirectory, 'assets', 'fonts');
@@ -196,15 +197,15 @@ function buildVideoFilter(plan, subtitleFile) {
     plan.clips.forEach((_, index) => {
         filters.push(
             `[${index}:v]` +
-                'scale=720:1280:force_original_aspect_ratio=increase,' +
-                'crop=720:1280,' +
-                'fps=30,setsar=1,' +
+                `scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=increase,` +
+                `crop=${WIDTH}:${HEIGHT},` +
+                `fps=${FPS},setsar=1,` +
                 `${plan.visual.filter},` +
                 'tpad=stop_mode=clone:stop_duration=3,' +
                 `trim=duration=${CLIP_DURATION},` +
                 'setpts=PTS-STARTPTS,' +
                 // Возвращаем частоту кадров после trim и setpts для xfade
-                'fps=30' +
+                `fps=${FPS}` +
                 `[v${index}]`
         );
     });
@@ -226,9 +227,8 @@ function buildVideoFilter(plan, subtitleFile) {
         current = label;
     }
 
-    // Затемняем края и накладываем титры
-    filters.push(`[${current}]vignette=PI/4.8[base]`);
-    filters.push(`[base]${assFilter(subtitleFile)}[out]`);
+    // Накладываем титры
+    filters.push(`[${current}]${assFilter(subtitleFile)}[out]`);
 
     return filters.join(';');
 }
@@ -240,6 +240,8 @@ async function createTrailer(plan, outputFile) {
 
     // Для каждого клипа указываем время старта
     const inputs = plan.clips.flatMap((clip) => [
+        '-threads',
+        '1',
         '-ss',
         clip.startTime.toFixed(2),
         '-i',
@@ -265,6 +267,10 @@ async function createTrailer(plan, outputFile) {
 
     // Собираем MP4: видео, звук, кодеки и параметры сжатия
     await runFfmpeg([
+        '-filter_threads',
+        '1',
+        '-filter_complex_threads',
+        '1',
         ...inputs,
         ...audioInput,
         '-filter_complex',
@@ -273,18 +279,22 @@ async function createTrailer(plan, outputFile) {
         '[out]',
         '-map',
         '[aout]',
+        '-threads',
+        '1',
         '-c:v',
         'libx264',
         '-preset',
-        'veryfast',
+        'ultrafast',
+        '-tune',
+        'zerolatency',
         '-crf',
-        '21',
+        '24',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
         'aac',
         '-b:a',
-        '128k',
+        '96k',
         '-shortest',
         '-map_metadata',
         '-1',
@@ -311,10 +321,9 @@ async function createPoster(plan, outputFile) {
 
     const firstClip = plan.clips[0];
     const filter = [
-        'scale=720:1280:force_original_aspect_ratio=increase',
-        'crop=720:1280',
+        `scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=increase`,
+        `crop=${WIDTH}:${HEIGHT}`,
         plan.visual.filter,
-        'vignette=PI/4.8',
         assFilter(subtitleFile),
     ].join(',');
 
