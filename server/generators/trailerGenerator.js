@@ -11,9 +11,9 @@ const parsedFonts = new Map();
 
 export const CLIP_DURATION = 3.2;
 export const TRANSITION_DURATION = 0.6;
-export const WIDTH = 540;
-export const HEIGHT = 960;
-export const FPS = 24;
+export const WIDTH = 360;
+export const HEIGHT = 640;
+export const FPS = 20;
 
 export const FONTS = {
     anton: {file: 'Anton-Regular.ttf', family: 'Anton'},
@@ -115,16 +115,16 @@ export function generateTrailerPlan({seed, recordIndex, language}) {
         castAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         taglineAnimation: faker.helpers.arrayElement(TEXT_ANIMATIONS),
         titleFontSize: Math.max(
-            29,
-            Math.min(64, Math.floor(465 / titleWidth))
+            19,
+            Math.min(43, Math.floor(310 / titleWidth))
         ),
         taglineFontSize: Math.max(
-            18,
-            Math.min(36, Math.floor(420 / taglineWidth))
+            12,
+            Math.min(24, Math.floor(280 / taglineWidth))
         ),
         castFontSize: Math.max(
-            20,
-            Math.min(34, Math.floor(405 / castWidth))
+            13,
+            Math.min(23, Math.floor(270 / castWidth))
         ),
     };
 
