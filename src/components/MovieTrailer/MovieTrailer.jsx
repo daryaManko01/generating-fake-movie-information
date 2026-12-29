@@ -66,9 +66,7 @@ function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
                 aria-label={ui.watchTrailer}
                 disabled={loading}
             >
-                <span className="trailer-placeholder" aria-hidden="true">
-                    {title}
-                </span>
+                <span className="trailer-placeholder" aria-hidden="true" />
 
                 {posterUrl && (
                     <img
@@ -83,6 +81,10 @@ function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
                         onLoad={() => setPosterLoaded(true)}
                     />
                 )}
+
+                <span className="trailer-title" aria-hidden="true">
+                    {title}
+                </span>
 
                 {loading && <Spinner animation="border" />}
             </button>
