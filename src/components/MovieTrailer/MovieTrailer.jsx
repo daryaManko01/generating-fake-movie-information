@@ -5,6 +5,7 @@ import "./MovieTrailer.css";
 
 function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
     const [loading, setLoading] = useState(false);
+    const [posterLoaded, setPosterLoaded] = useState(false);
     const [videoUrl, setVideoUrl] = useState("");
 
     // Освобождаем ссылку на видео при размонтировании
@@ -65,11 +66,20 @@ function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
                 aria-label={ui.watchTrailer}
                 disabled={loading}
             >
+                <span className="trailer-placeholder" aria-hidden="true">
+                    {title}
+                </span>
+
                 <img
                     src={posterUrl}
                     alt={ui.posterAlt.replace("{title}", title)}
-                    className="trailer-poster"
+                    className={
+                        posterLoaded
+                            ? "trailer-poster trailer-poster-loaded"
+                            : "trailer-poster"
+                    }
                     loading="lazy"
+                    onLoad={() => setPosterLoaded(true)}
                 />
 
                 {loading && <Spinner animation="border" />}
