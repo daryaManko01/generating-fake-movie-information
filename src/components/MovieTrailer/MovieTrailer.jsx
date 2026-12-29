@@ -70,17 +70,19 @@ function MovieTrailer({ title, posterUrl, trailerUrl, ui }) {
                     {title}
                 </span>
 
-                <img
-                    src={posterUrl}
-                    alt={ui.posterAlt.replace("{title}", title)}
-                    className={
-                        posterLoaded
-                            ? "trailer-poster trailer-poster-loaded"
-                            : "trailer-poster"
-                    }
-                    loading="lazy"
-                    onLoad={() => setPosterLoaded(true)}
-                />
+                {posterUrl && (
+                    <img
+                        src={posterUrl}
+                        alt={ui.posterAlt.replace("{title}", title)}
+                        className={
+                            posterLoaded
+                                ? "trailer-poster trailer-poster-loaded"
+                                : "trailer-poster"
+                        }
+                        loading="lazy"
+                        onLoad={() => setPosterLoaded(true)}
+                    />
+                )}
 
                 {loading && <Spinner animation="border" />}
             </button>

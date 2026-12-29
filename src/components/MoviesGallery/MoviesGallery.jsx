@@ -17,7 +17,6 @@ function GalleryCard({ movie, ui }) {
         <Card className="movie-card h-100 shadow-sm">
             <MovieTrailer
                 title={movie.title}
-                posterUrl={movie.posterUrl}
                 trailerUrl={movie.trailerUrl}
                 ui={ui}
             />
